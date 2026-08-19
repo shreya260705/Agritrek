@@ -37,10 +37,10 @@
 | **State & Navigation** | React Router v6, Context API (Auth & Theme) |
 | **Spatial / Maps** | Leaflet.js, OpenStreetMap, Custom GIS Canvas Layer |
 | **Backend Framework** | Laravel 11 (PHP 8.2+) |
-| **Authentication** | Laravel Sanctum API Tokens, Role-Based Access Control (RBAC) |
-| **Database** | MySQL / PostgreSQL |
-| **AI & ML** | Google Gemini AI API, Python Boundary Detection Utility |
-| **PDF & Mail** | DomPDF / Blade Templating, Laravel Mailables (SMTP) |
+| **Database** | MongoDB (via MongoDB Atlas / `mongodb+srv`), MySQL / PostgreSQL |
+| **Authentication** | Laravel Sanctum API Tokens, Google OAuth 2.0, RBAC |
+| **Mail Service** | Gmail SMTP (`smtp.gmail.com` with TLS & App Passwords) |
+| **AI & ML** | Google Gemini AI API, Python Boundary Detector |
 
 ---
 
@@ -56,15 +56,15 @@ graph TD
         Frontend -->|HTTP Requests| AxiosAPI[Axios API Client]
     end
 
-    AxiosAPI -->|Bearer Token API Calls| Backend[Laravel 11 REST API]
+    AxiosAPI -->|Bearer Token / OAuth| Backend[Laravel 11 REST API]
 
     subgraph Backend Architecture
         Backend -->|Middleware| RBAC[CheckRole Middleware]
-        RBAC --> Controllers[API Controllers]
-        Controllers -->|Data Storage| DB[(MySQL Database)]
+        Backend -->|OAuth Provider| GoogleOAuth[Google OAuth 2.0]
+        Controllers -->|Data Storage| MongoDB[(MongoDB Atlas)]
         Controllers -->|AI Queries| GeminiAPI[Google Gemini AI Engine]
         Controllers -->|Computer Vision| BoundaryPy[Python Boundary Detector]
-        Controllers -->|Notifications| Mailer[Laravel SMTP Mailer]
+        Controllers -->|Email Alerts & Letters| GmailSMTP[Gmail SMTP Mailer]
     end
 ```
 
@@ -96,7 +96,7 @@ Agritrek/
     │   ├── Http/
     │   │   ├── Controllers/        # API Endpoints (Auth, Land, Schemes, AI, etc.)
     │   │   └── Middleware/         # RBAC authentication middleware
-    │   ├── Models/                 # Eloquent ORM Models (Land, Scheme, User, etc.)
+    │   ├── Models/                 # Eloquent / MongoDB Models (Land, Scheme, User, etc.)
     │   └── Services/               # Fraud detection & Python AI boundary script
     ├── config/                     # Application configurations (CORS, Sanctum, DB)
     ├── database/                   # Migrations & Seeders (SchemeSeeder, DemoDataSeeder)
@@ -110,9 +110,9 @@ Agritrek/
 
 ### Prerequisites
 - **Node.js**: v18.0 or higher
-- **PHP**: v8.2 or higher
+- **PHP**: v8.2 or higher (with MongoDB extension)
 - **Composer**: v2.0 or higher
-- **Database**: MySQL 8.0+ or PostgreSQL
+- **Database**: MongoDB Atlas Cluster or local MongoDB instance
 
 ---
 
@@ -134,24 +134,44 @@ Agritrek/
    php artisan key:generate
    ```
 
-4. Configure your database connection in `.env`:
-   ```env
-   DB_CONNECTION=mysql
-   DB_HOST=127.0.0.1
-   DB_PORT=3306
-   DB_DATABASE=agritrek_db
-   DB_USERNAME=root
-   DB_PASSWORD=
+4. Configure your `.env` file with **MongoDB**, **Gmail SMTP**, **Google OAuth**, and **Gemini API Key**:
 
+   ```env
+   APP_NAME=Laravel
+   APP_ENV=local
+   APP_KEY=base64:...
+   APP_URL=http://localhost:8000
+
+   # Database (MongoDB Atlas)
+   DB_CONNECTION=mongodb
+   MONGODB_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/?appName=Cluster0
+   DB_DATABASE=Agri-trek
+
+   # Gmail SMTP Email Dispatcher
+   MAIL_MAILER=smtp
+   MAIL_HOST=smtp.gmail.com
+   MAIL_PORT=587
+   MAIL_USERNAME=your_gmail_address@gmail.com
+   MAIL_PASSWORD=your_gmail_app_password
+   MAIL_ENCRYPTION=tls
+   MAIL_FROM_ADDRESS=your_gmail_address@gmail.com
+   MAIL_FROM_NAME="Agri-Trek"
+
+   # Google OAuth Integration
+   GOOGLE_CLIENT_ID=your_google_client_id
+   GOOGLE_CLIENT_SECRET=your_google_client_secret
+   GOOGLE_REDIRECT_URI=http://localhost:8000/api/auth/google/callback
+
+   # Google Gemini AI Integration Key
    GEMINI_API_KEY=your_google_gemini_api_key
    ```
 
-5. Run Migrations & Database Seeders:
+5. Run Seeders (Populate initial schemes & demo data):
    ```bash
-   php artisan migrate --seed
+   php artisan db:seed
    ```
 
-6. Start the Laravel development server:
+6. Start the Laravel server:
    ```bash
    php artisan serve
    ```
