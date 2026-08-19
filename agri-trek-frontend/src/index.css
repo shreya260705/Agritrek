@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-agri-dark: #09090b;
+  --color-agri-green: #10b981; /* Emerald-500 */
+  --color-agri-green-dark: #047857; /* Emerald-700 */
+  --color-agri-green-light: #34d399; /* Emerald-400 */
+  --color-agri-earth: #854d0e;
+  --color-agri-neon: #00ffaa;
+  
+  --color-glass-light: rgba(255, 255, 255, 0.7);
+  --color-glass-dark: rgba(9, 9, 11, 0.7);
+
+  /* Stitch UI Tokens */
+  --color-surface-variant: #343537;
+  --color-primary: #4edea3;
+  --color-primary-fixed: #6ffbbe;
+  --color-surface-container-lowest: #0d0e10;
+  --color-on-primary: #003824;
+  --color-on-primary-container: #00422b;
+  --color-on-surface-variant: #bbcabf;
+  --color-inverse-surface: #e3e2e5;
+  --color-primary-container: #10b981;
+  --color-on-surface: #e3e2e5;
+  --color-surface-container-low: #1b1c1e;
+  --color-background: #121315;
+  --color-on-background: #e3e2e5;
+  --color-surface: #121315;
+  --color-tertiary: #95d3ba;
+  --color-on-tertiary: #003829;
+}
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased selection:bg-agri-green/30;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+}
+
+@layer utilities {
+  .glass-card {
+    @apply bg-white/70 backdrop-blur-md border border-white/20 shadow-xl;
+  }
+
+  .glass-card-dark {
+    @apply bg-agri-dark/80 backdrop-blur-md border border-gray-800 shadow-2xl text-white;
+  }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-agri-green to-emerald-400;
+  }
+
+  .glass-card-stitch {
+    @apply bg-white/5 backdrop-blur-xl border border-white/10;
+  }
+  
+  .inner-glow {
+    @apply border border-primary/20;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Animations */
+.floating {
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+  0% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-20px);
+  }
+
+  100% {
+    transform: translateY(0px);
+  }
+}
+
+.pulse-glow {
+  animation: pulseGlow 2s infinite;
+}
+
+@keyframes pulseGlow {
+  0% {
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.4);
+  }
+
+  70% {
+    box-shadow: 0 0 0 15px rgba(22, 163, 74, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0);
+  }
+}
